@@ -65,7 +65,7 @@ If you prefer configuring services individually through the Render dashboard:
 #### 2. Frontend Web Service (`pathfinder-frontend`)
 - **Environment:** `Node`
 - **Root Directory:** `frontend`
-- **Build Command:** `npm install --legacy-peer-deps && npm run build`
+- **Build Command:** `npm install --legacy-peer-deps --include=dev && npm run build`
 - **Start Command:** `npm start`
 - **Environment Variables:**
   ```env
