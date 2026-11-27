@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
     
     # CORS Origins (accepts List or comma-separated string from env)
-    CORS_ORIGINS: List[str] = [
+    CORS_ORIGINS: Union[List[str], str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:3001",
@@ -40,19 +40,24 @@ class Settings(BaseSettings):
             return v.replace("postgres://", "postgresql://", 1)
         return v
         
-    @field_validator("CORS_ORIGINS", mode="before")
+    @field_validator("CORS_ORIGINS", mode="after")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
         if isinstance(v, str):
-            import json
+            v = v.strip()
+            if not v:
+                return []
             if v.startswith("[") and v.endswith("]"):
+                import json
                 try:
-                    return json.loads(v)
+                    parsed = json.loads(v)
+                    if isinstance(parsed, list):
+                        return [str(origin).strip() for origin in parsed if str(origin).strip()]
                 except Exception:
                     pass
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         elif isinstance(v, list):
-            return v
+            return [str(origin).strip() for origin in v if str(origin).strip()]
         return []
     
     model_config = SettingsConfigDict(case_sensitive=True, env_file=".env", extra="ignore")
